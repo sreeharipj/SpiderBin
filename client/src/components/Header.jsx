@@ -1,12 +1,18 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const headerStyle = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
   padding: '1rem 2rem',
   backgroundColor: 'var(--color-surface)',
   borderBottom: '1px solid var(--color-border)',
+};
+
+const navStyle = {
   display: 'flex',
-  justifyContent: 'space-between',
+  gap: '1.5rem',
   alignItems: 'center',
 };
 
@@ -17,24 +23,34 @@ const logoStyle = {
   textDecoration: 'none',
 };
 
-const navLinkStyle = {
-  color: 'var(--color-text)',
-  textDecoration: 'none',
-  padding: '0.5rem 1rem',
-  borderRadius: '4px',
-  transition: 'background-color 0.2s',
-};
-
 function Header() {
+  const navigate = useNavigate();
+  const token = localStorage.getItem('token');
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    navigate('/login');
+    window.location.reload();
+  };
+
   return (
     <header style={headerStyle}>
       <Link to="/" style={logoStyle}>
-        Pastebin-Lite
+        SpiderBin <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>Enterprise v2.4.1</span>
       </Link>
-      <nav>
-        <Link to="/" style={navLinkStyle} onMouseEnter={e => e.target.style.backgroundColor = '#2a2a2a'} onMouseLeave={e => e.target.style.backgroundColor = 'transparent'}>
-          Create New Paste
-        </Link>
+      <nav style={navStyle}>
+        {token ? (
+          <>
+            <Link to="/">Create</Link>
+            <Link to="/profile">Profile</Link>
+            {user.role === 'admin' && <Link to="/admin" style={{ color: 'var(--color-secondary)' }}>Admin</Link>}
+            <button onClick={handleLogout} style={{ padding: '0.4rem 0.8rem' }}>Logout</button>
+          </>
+        ) : (
+          <Link to="/login">Login</Link>
+        )}
       </nav>
     </header>
   );
